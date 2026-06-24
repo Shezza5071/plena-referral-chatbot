@@ -1,140 +1,196 @@
-<!--
-  PLENA HEALTHCARE REFERRAL — WordPress Embed Snippet
-  ═════════════════════════════════════════════════════
-  BEFORE PASTING — replace these two placeholders:
-    https://shezza5071.github.io/plena-referral-chatbot/3-chatbot-page.html   → URL of hosted 3-chatbot-page.html (e.g. GitHub Pages)
-    https://script.google.com/macros/s/AKfycbzLTWpsCl7KcjIBg4Cy728EXnrEGqaJqt6cl9DQ_wDsirV_XeYCFPoWaMEnu2VVKxn0yA/exec    → Deployed Google Apps Script Web App URL
+<!-- PLENA HEALTHCARE REFERRAL CHATBOT — WordPress Custom HTML Block -->
+<!-- Paste this entire snippet into a Custom HTML block and publish -->
 
-  HOW TO ADD TO WORDPRESS.COM (Business plan required for sitewide):
-    Option A — Sitewide:
-      Appearance → Customize → Additional Scripts (footer) → paste everything below
-
-    Option B — Single page:
-      Block editor → Add block → "Custom HTML" → paste everything below
--->
-
-<style>
-#plena-fab{
-  position:fixed;bottom:28px;right:28px;z-index:99998;
-  width:60px;height:60px;border-radius:50%;
-  background:linear-gradient(135deg,#2E7D5E,#1A9E8F);
-  border:none;cursor:pointer;
-  box-shadow:0 4px 20px rgba(46,125,94,.4);
-  display:flex;align-items:center;justify-content:center;
-  transition:transform .2s,box-shadow .2s;
-}
-#plena-fab:hover{transform:scale(1.08);box-shadow:0 6px 28px rgba(46,125,94,.5);}
-#plena-fab svg{width:26px;height:26px;}
-#plena-badge{
-  position:absolute;top:-3px;right:-3px;
-  background:#E53935;color:#fff;border-radius:99px;
-  font-size:10px;font-weight:700;padding:2px 6px;
-  font-family:sans-serif;display:none;
-}
-#plena-overlay{
-  display:none;position:fixed;inset:0;z-index:99999;
-  background:rgba(10,30,20,.5);backdrop-filter:blur(4px);
-  align-items:flex-end;justify-content:flex-end;
-  padding:0 24px 100px;
-}
-#plena-overlay.open{display:flex;}
-#plena-modal{
-  width:430px;max-width:calc(100vw - 32px);
-  height:620px;max-height:calc(100vh - 120px);
-  border-radius:18px;overflow:hidden;
-  box-shadow:0 24px 64px rgba(10,30,20,.45);
-  animation:plenaUp .25s cubic-bezier(.4,0,.2,1);
-}
-@keyframes plenaUp{from{transform:translateY(28px);opacity:0}to{transform:translateY(0);opacity:1}}
-#plena-modal iframe{width:100%;height:100%;border:none;}
-#plena-close{
-  position:absolute;top:14px;right:14px;
-  width:32px;height:32px;border-radius:50%;
-  background:rgba(255,255,255,.15);border:none;
-  color:#fff;font-size:17px;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
-  backdrop-filter:blur(4px);transition:background .15s;z-index:100000;
-}
-#plena-close:hover{background:rgba(255,255,255,.3);}
-</style>
-
-<!-- Floating button -->
-<button id="plena-fab" onclick="plenaToggle()" aria-label="Open Plena referral form">
-  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
-    stroke-linecap="round" stroke-linejoin="round">
-    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-  </svg>
-  <span id="plena-badge">New</span>
-</button>
-
-<!-- Modal -->
-<div id="plena-overlay" onclick="plenaOverlayClick(event)">
-  <button id="plena-close" onclick="plenaToggle()">✕</button>
-  <div id="plena-modal">
-    <iframe id="plena-iframe" src="" data-src="https://shezza5071.github.io/plena-referral-chatbot/3-chatbot-page.html"
-      title="Plena Healthcare Referral Form" allow="clipboard-write"></iframe>
-  </div>
-</div>
+<div id="plena-root"></div>
 
 <script>
-(function(){
-  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzLTWpsCl7KcjIBg4Cy728EXnrEGqaJqt6cl9DQ_wDsirV_XeYCFPoWaMEnu2VVKxn0yA/exec';
-  let open=false, loaded=false;
+(function() {
+  const CHATBOT_URL   = 'https://shezza5071.github.io/plena-referral-chatbot/3-chatbot-page.html';
+  const SCRIPT_URL    = 'https://script.google.com/macros/s/AKfycbzLTWpsCl7KcjIBg4Cy728EXnrEGqaJqt6cl9DQ_wDsirV_XeYCFPoWaMEnu2VVKxn0yA/exec';
 
-  window.plenaToggle = function(){
-    const overlay=document.getElementById('plena-overlay');
-    const iframe=document.getElementById('plena-iframe');
-    const badge=document.getElementById('plena-badge');
-    if(!open){
-      if(!loaded){ iframe.src=iframe.dataset.src; loaded=true; }
-      overlay.classList.add('open');
-      badge.style.display='none';
-      open=true;
-    } else {
-      overlay.classList.remove('open');
-      open=false;
+  // ── Inject styles ──────────────────────────────────────────────────────────
+  const css = `
+    #plena-fab {
+      position: fixed !important;
+      bottom: 28px !important;
+      right: 28px !important;
+      z-index: 999999 !important;
+      width: 62px !important;
+      height: 62px !important;
+      border-radius: 50% !important;
+      background: linear-gradient(135deg, #2E7D5E, #1A9E8F) !important;
+      border: none !important;
+      cursor: pointer !important;
+      box-shadow: 0 4px 20px rgba(46,125,94,0.5) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      transition: transform 0.2s, box-shadow 0.2s !important;
     }
-  };
+    #plena-fab:hover {
+      transform: scale(1.08) !important;
+      box-shadow: 0 6px 28px rgba(46,125,94,0.6) !important;
+    }
+    #plena-fab svg { width: 27px !important; height: 27px !important; pointer-events: none !important; }
 
-  window.plenaOverlayClick=function(e){
-    if(e.target===document.getElementById('plena-overlay')) plenaToggle();
-  };
+    #plena-badge {
+      position: absolute !important;
+      top: -3px !important; right: -3px !important;
+      background: #E53935 !important;
+      color: #fff !important;
+      border-radius: 99px !important;
+      font-size: 10px !important;
+      font-weight: 700 !important;
+      padding: 2px 6px !important;
+      font-family: sans-serif !important;
+      display: none !important;
+      pointer-events: none !important;
+    }
 
-  // ── Receive completed referral from iframe ──────────────────────────────────
-  window.addEventListener('message', function(ev){
-    if(!ev.data||ev.data.type!=='PLENA_REFERRAL_COMPLETE') return;
+    #plena-overlay {
+      display: none !important;
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 9999998 !important;
+      background: rgba(10,30,20,0.55) !important;
+      align-items: flex-end !important;
+      justify-content: flex-end !important;
+      padding: 0 24px 104px 24px !important;
+    }
+    #plena-overlay.plena-open { display: flex !important; }
 
-    const referral=ev.data.payload;
-    referral.sourceUrl=window.location.href;
+    #plena-modal {
+      position: relative !important;
+      width: 430px !important;
+      max-width: calc(100vw - 32px) !important;
+      height: 630px !important;
+      max-height: calc(100vh - 120px) !important;
+      border-radius: 18px !important;
+      overflow: hidden !important;
+      box-shadow: 0 24px 64px rgba(10,30,20,0.5) !important;
+      animation: plenaSlideUp 0.25s cubic-bezier(0.4,0,0.2,1) !important;
+    }
+    @keyframes plenaSlideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+    #plena-modal iframe {
+      width: 100% !important;
+      height: 100% !important;
+      border: none !important;
+      display: block !important;
+    }
+    #plena-close-btn {
+      position: absolute !important;
+      top: 12px !important; right: 12px !important;
+      width: 32px !important; height: 32px !important;
+      border-radius: 50% !important;
+      background: rgba(255,255,255,0.2) !important;
+      border: none !important;
+      color: #fff !important;
+      font-size: 17px !important;
+      cursor: pointer !important;
+      z-index: 9999999 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      line-height: 1 !important;
+    }
+    #plena-close-btn:hover { background: rgba(255,255,255,0.35) !important; }
+  `;
+  const styleEl = document.createElement('style');
+  styleEl.textContent = css;
+  document.head.appendChild(styleEl);
 
-    // ── Australian data residency check (client-side guard) ─────────────────
-    const country=(referral.country||'').toLowerCase();
-    const state=(referral.state||'').toUpperCase();
-    const auStates=['NSW','VIC','QLD','SA','WA','TAS','NT','ACT'];
-    if(country&&country!=='australia'&&country!=='au'){
-      console.error('[Plena] Blocked: non-Australian country =',referral.country);
+  // ── Build DOM ──────────────────────────────────────────────────────────────
+  // FAB button
+  const fab = document.createElement('button');
+  fab.id = 'plena-fab';
+  fab.setAttribute('aria-label', 'Open Plena Healthcare referral form');
+  fab.innerHTML = `
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+    </svg>
+    <span id="plena-badge">New</span>
+  `;
+
+  // Overlay
+  const overlay = document.createElement('div');
+  overlay.id = 'plena-overlay';
+
+  // Close button
+  const closeBtn = document.createElement('button');
+  closeBtn.id = 'plena-close-btn';
+  closeBtn.setAttribute('aria-label', 'Close referral form');
+  closeBtn.textContent = '✕';
+
+  // Modal + iframe
+  const modal = document.createElement('div');
+  modal.id = 'plena-modal';
+  const iframe = document.createElement('iframe');
+  iframe.id = 'plena-iframe';
+  iframe.title = 'Plena Healthcare Referral Form';
+  iframe.setAttribute('allow', 'clipboard-write');
+
+  modal.appendChild(closeBtn);
+  modal.appendChild(iframe);
+  overlay.appendChild(modal);
+
+  document.body.appendChild(fab);
+  document.body.appendChild(overlay);
+
+  // ── Toggle logic ───────────────────────────────────────────────────────────
+  let isOpen = false, iframeLoaded = false;
+
+  function openModal() {
+    if (!iframeLoaded) { iframe.src = CHATBOT_URL; iframeLoaded = true; }
+    overlay.classList.add('plena-open');
+    document.getElementById('plena-badge').style.display = 'none';
+    isOpen = true;
+  }
+  function closeModal() {
+    overlay.classList.remove('plena-open');
+    isOpen = false;
+  }
+
+  fab.addEventListener('click', () => isOpen ? closeModal() : openModal());
+  closeBtn.addEventListener('click', closeModal);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+
+  // Keyboard close
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen) closeModal(); });
+
+  // ── Receive referral submission from iframe ────────────────────────────────
+  window.addEventListener('message', function(ev) {
+    if (!ev.data || ev.data.type !== 'PLENA_REFERRAL_COMPLETE') return;
+
+    const referral = ev.data.payload;
+    referral.sourceUrl = window.location.href;
+
+    // AU residency client-side guard
+    const state = (referral.state || '').toUpperCase();
+    const auStates = ['NSW','VIC','QLD','SA','WA','TAS','NT','ACT'];
+    if (state && !auStates.includes(state)) {
+      console.error('[Plena] Blocked non-AU state:', state);
       return;
     }
-    if(state&&!auStates.includes(state)){
-      console.error('[Plena] Blocked: unrecognised AU state =',referral.state);
-      return;
-    }
 
-    // ── POST to Google Apps Script → Snowflake (PLENA_DEV.SANDBOX.REFERRALS) ─
-    fetch(APPS_SCRIPT_URL,{
-      method:'POST',
-      mode:'no-cors',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(referral),
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(referral),
     })
-    .then(()=>console.log('[Plena] Referral submitted to Snowflake PLENA_DEV.SANDBOX.REFERRALS'))
-    .catch(err=>console.error('[Plena] Submission failed:',err));
+    .then(() => console.log('[Plena] Referral submitted to Google Sheets ✓'))
+    .catch(err => console.error('[Plena] Submission error:', err));
   });
 
-  // Show badge after 4 seconds to draw attention
-  setTimeout(()=>{
-    const b=document.getElementById('plena-badge');
-    if(b) b.style.display='block';
+  // Show badge after 4s
+  setTimeout(() => {
+    const badge = document.getElementById('plena-badge');
+    if (badge) badge.style.setProperty('display', 'block', 'important');
   }, 4000);
+
 })();
 </script>
