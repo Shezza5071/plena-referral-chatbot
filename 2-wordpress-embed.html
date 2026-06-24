@@ -1,196 +1,325 @@
-<!-- PLENA HEALTHCARE REFERRAL CHATBOT — WordPress Custom HTML Block -->
-<!-- Paste this entire snippet into a Custom HTML block and publish -->
-
+<!-- PLENA HEALTHCARE — Self-contained Referral Chatbot for WordPress -->
+<!-- Paste into a Custom HTML block. No external iframes needed. -->
 <div id="plena-root"></div>
-
 <script>
-(function() {
-  const CHATBOT_URL   = 'https://shezza5071.github.io/plena-referral-chatbot/3-chatbot-page.html';
-  const SCRIPT_URL    = 'https://script.google.com/macros/s/AKfycbzLTWpsCl7KcjIBg4Cy728EXnrEGqaJqt6cl9DQ_wDsirV_XeYCFPoWaMEnu2VVKxn0yA/exec';
+(function(){
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbzLTWpsCl7KcjIBg4Cy728EXnrEGqaJqt6cl9DQ_wDsirV_XeYCFPoWaMEnu2VVKxn0yA/exec';
 
-  // ── Inject styles ──────────────────────────────────────────────────────────
-  const css = `
-    #plena-fab {
-      position: fixed !important;
-      bottom: 28px !important;
-      right: 28px !important;
-      z-index: 999999 !important;
-      width: 62px !important;
-      height: 62px !important;
-      border-radius: 50% !important;
-      background: linear-gradient(135deg, #2E7D5E, #1A9E8F) !important;
-      border: none !important;
-      cursor: pointer !important;
-      box-shadow: 0 4px 20px rgba(46,125,94,0.5) !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      transition: transform 0.2s, box-shadow 0.2s !important;
-    }
-    #plena-fab:hover {
-      transform: scale(1.08) !important;
-      box-shadow: 0 6px 28px rgba(46,125,94,0.6) !important;
-    }
-    #plena-fab svg { width: 27px !important; height: 27px !important; pointer-events: none !important; }
+/* ── Styles ── */
+const S=document.createElement('style');
+S.textContent=`
+#ph-fab{position:fixed!important;bottom:28px!important;right:28px!important;z-index:2147483640!important;
+width:62px!important;height:62px!important;border-radius:50%!important;
+background:linear-gradient(135deg,#2E7D5E,#1A9E8F)!important;border:none!important;
+cursor:pointer!important;box-shadow:0 4px 20px rgba(46,125,94,.5)!important;
+display:flex!important;align-items:center!important;justify-content:center!important;
+transition:transform .2s,box-shadow .2s!important;font-family:sans-serif!important;}
+#ph-fab:hover{transform:scale(1.08)!important;box-shadow:0 6px 28px rgba(46,125,94,.6)!important;}
+#ph-badge{position:absolute!important;top:-3px!important;right:-3px!important;
+background:#E53935!important;color:#fff!important;border-radius:99px!important;
+font-size:10px!important;font-weight:700!important;padding:2px 7px!important;
+display:none!important;pointer-events:none!important;font-family:sans-serif!important;}
+#ph-overlay{display:none!important;position:fixed!important;inset:0!important;
+z-index:2147483641!important;background:rgba(10,30,20,.55)!important;
+align-items:flex-end!important;justify-content:flex-end!important;
+padding:0 24px 104px!important;box-sizing:border-box!important;}
+#ph-overlay.ph-open{display:flex!important;}
+#ph-modal{position:relative!important;width:430px!important;
+max-width:calc(100vw - 32px)!important;height:640px!important;
+max-height:calc(100vh - 120px)!important;border-radius:18px!important;
+overflow:hidden!important;box-shadow:0 24px 64px rgba(10,30,20,.5)!important;
+display:flex!important;flex-direction:column!important;
+background:#F7F4EF!important;font-family:'Inter',sans-serif!important;
+animation:phUp .25s cubic-bezier(.4,0,.2,1)!important;}
+@keyframes phUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+#ph-head{background:#2E7D5E!important;color:#fff!important;padding:0 16px!important;
+height:52px!important;display:flex!important;align-items:center!important;gap:10px!important;
+flex-shrink:0!important;}
+#ph-head h2{font-size:14px!important;font-weight:600!important;margin:0!important;color:#fff!important;}
+#ph-head span{font-size:11px!important;color:rgba(255,255,255,.5)!important;margin-left:auto!important;}
+#ph-close{background:rgba(255,255,255,.2)!important;border:none!important;color:#fff!important;
+width:30px!important;height:30px!important;border-radius:50%!important;cursor:pointer!important;
+font-size:16px!important;display:flex!important;align-items:center!important;
+justify-content:center!important;flex-shrink:0!important;order:99!important;}
+#ph-close:hover{background:rgba(255,255,255,.35)!important;}
+#ph-prog-wrap{height:4px!important;background:rgba(46,125,94,.15)!important;flex-shrink:0!important;}
+#ph-prog{height:100%!important;background:linear-gradient(90deg,#2E7D5E,#1A9E8F)!important;
+width:0%!important;transition:width .5s cubic-bezier(.4,0,.2,1)!important;}
+#ph-msgs{flex:1!important;overflow-y:auto!important;padding:14px 14px 6px!important;
+display:flex!important;flex-direction:column!important;gap:10px!important;
+scroll-behavior:smooth!important;}
+#ph-msgs::-webkit-scrollbar{width:4px!important;}
+#ph-msgs::-webkit-scrollbar-thumb{background:#C8E0D8!important;border-radius:4px!important;}
+.ph-row{display:flex!important;gap:8px!important;align-items:flex-end!important;max-width:90%!important;}
+.ph-row.bot{align-self:flex-start!important;}
+.ph-row.usr{align-self:flex-end!important;flex-direction:row-reverse!important;}
+.ph-av{width:27px!important;height:27px!important;border-radius:50%!important;flex-shrink:0!important;
+display:flex!important;align-items:center!important;justify-content:center!important;
+font-size:11px!important;font-weight:700!important;color:#fff!important;}
+.ph-av.bot{background:#2E7D5E!important;}
+.ph-av.usr{background:#1A9E8F!important;}
+.ph-bub{padding:10px 13px!important;border-radius:13px!important;font-size:13px!important;
+line-height:1.6!important;max-width:100%!important;word-break:break-word!important;
+font-family:'Inter',system-ui,sans-serif!important;}
+.bot .ph-bub{background:#fff!important;color:#1C2B26!important;
+border-bottom-left-radius:4px!important;box-shadow:0 1px 5px rgba(46,125,94,.1)!important;}
+.usr .ph-bub{background:#2E7D5E!important;color:#fff!important;border-bottom-right-radius:4px!important;}
+.ph-chips{display:flex!important;flex-wrap:wrap!important;gap:6px!important;margin-top:7px!important;}
+.ph-chip{border:1.5px solid #2E7D5E!important;color:#2E7D5E!important;background:transparent!important;
+border-radius:999px!important;padding:4px 12px!important;font-size:12px!important;
+font-weight:500!important;cursor:pointer!important;font-family:inherit!important;
+transition:background .15s,color .15s!important;}
+.ph-chip:hover{background:#2E7D5E!important;color:#fff!important;}
+.ph-chip:disabled{opacity:.35!important;cursor:default!important;pointer-events:none!important;}
+.ph-skip{background:none!important;border:none!important;color:#6B8C7E!important;
+font-size:11px!important;cursor:pointer!important;text-decoration:underline!important;
+font-family:inherit!important;margin-top:4px!important;padding:0!important;display:block!important;}
+.ph-typing{display:flex!important;gap:4px!important;align-items:center!important;padding:10px 12px!important;}
+.ph-typing span{width:6px!important;height:6px!important;background:#C8E0D8!important;
+border-radius:50%!important;animation:phBounce 1.2s infinite!important;}
+.ph-typing span:nth-child(2){animation-delay:.2s!important;}
+.ph-typing span:nth-child(3){animation-delay:.4s!important;}
+@keyframes phBounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px);background:#2E7D5E}}
+#ph-input-bar{padding:10px 12px!important;border-top:1px solid #D8E8E3!important;
+background:#fff!important;display:flex!important;gap:7px!important;
+align-items:flex-end!important;flex-shrink:0!important;}
+#ph-inp{flex:1!important;border:1.5px solid #D8E8E3!important;border-radius:9px!important;
+padding:9px 12px!important;font-family:inherit!important;font-size:13px!important;
+color:#1C2B26!important;resize:none!important;line-height:1.45!important;
+max-height:100px!important;outline:none!important;background:#F7F4EF!important;
+box-sizing:border-box!important;transition:border-color .15s!important;}
+#ph-inp:focus{border-color:#2E7D5E!important;background:#fff!important;}
+#ph-send{width:38px!important;height:38px!important;border-radius:9px!important;
+background:#2E7D5E!important;border:none!important;color:#fff!important;
+cursor:pointer!important;display:flex!important;align-items:center!important;
+justify-content:center!important;flex-shrink:0!important;}
+#ph-send:hover{background:#1A9E8F!important;}
+#ph-submit-bar{padding:10px 12px!important;border-top:1px solid #D8E8E3!important;
+background:#fff!important;display:none!important;flex-shrink:0!important;}
+#ph-submit-btn{width:100%!important;background:#2E7D5E!important;color:#fff!important;
+border:none!important;border-radius:9px!important;padding:11px!important;
+font-size:13px!important;font-weight:600!important;cursor:pointer!important;
+font-family:inherit!important;transition:background .15s!important;}
+#ph-submit-btn:hover{background:#1A9E8F!important;}
+#ph-submit-btn.ph-sending{opacity:.6!important;pointer-events:none!important;}
+#ph-status{font-size:11px!important;color:#6B8C7E!important;text-align:center!important;
+margin-top:5px!important;min-height:15px!important;}
+`;
+document.head.appendChild(S);
 
-    #plena-badge {
-      position: absolute !important;
-      top: -3px !important; right: -3px !important;
-      background: #E53935 !important;
-      color: #fff !important;
-      border-radius: 99px !important;
-      font-size: 10px !important;
-      font-weight: 700 !important;
-      padding: 2px 6px !important;
-      font-family: sans-serif !important;
-      display: none !important;
-      pointer-events: none !important;
-    }
+/* ── Data ── */
+const D={firstName:null,lastName:null,dateOfBirth:null,phone:null,gender:null,
+email:null,addressUnit:null,addressStreetNo:null,addressStreet:null,
+citySuburb:null,state:null,postcode:null,country:'Australia',
+altFirstName:null,altLastName:null,altPhone:null,altEmail:null,
+altRelationship:null,preferredBookingContact:null,
+startDate:null,location:null,preferredLanguage:null,
+interpreterRequired:null,therapistGender:null,serviceType:null,
+referringPersonCompany:null,fundingType:null,
+fundingFirstName:null,fundingLastName:null,invoiceContactName:null,
+invoiceEmail:null,fundingContactPhone:null,fundingContactEmail:null,fundingCompany:null,
+medicalHistory:null,reasonForReferral:null,primaryGoal:null,furtherDocsNoted:null};
 
-    #plena-overlay {
-      display: none !important;
-      position: fixed !important;
-      inset: 0 !important;
-      z-index: 9999998 !important;
-      background: rgba(10,30,20,0.55) !important;
-      align-items: flex-end !important;
-      justify-content: flex-end !important;
-      padding: 0 24px 104px 24px !important;
-    }
-    #plena-overlay.plena-open { display: flex !important; }
+const TOTAL=Object.keys(D).filter(k=>k!=='country').length;
+let filled=0;
 
-    #plena-modal {
-      position: relative !important;
-      width: 430px !important;
-      max-width: calc(100vw - 32px) !important;
-      height: 630px !important;
-      max-height: calc(100vh - 120px) !important;
-      border-radius: 18px !important;
-      overflow: hidden !important;
-      box-shadow: 0 24px 64px rgba(10,30,20,0.5) !important;
-      animation: plenaSlideUp 0.25s cubic-bezier(0.4,0,0.2,1) !important;
-    }
-    @keyframes plenaSlideUp {
-      from { transform: translateY(30px); opacity: 0; }
-      to   { transform: translateY(0);    opacity: 1; }
-    }
-    #plena-modal iframe {
-      width: 100% !important;
-      height: 100% !important;
-      border: none !important;
-      display: block !important;
-    }
-    #plena-close-btn {
-      position: absolute !important;
-      top: 12px !important; right: 12px !important;
-      width: 32px !important; height: 32px !important;
-      border-radius: 50% !important;
-      background: rgba(255,255,255,0.2) !important;
-      border: none !important;
-      color: #fff !important;
-      font-size: 17px !important;
-      cursor: pointer !important;
-      z-index: 9999999 !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      line-height: 1 !important;
-    }
-    #plena-close-btn:hover { background: rgba(255,255,255,0.35) !important; }
-  `;
-  const styleEl = document.createElement('style');
-  styleEl.textContent = css;
-  document.head.appendChild(styleEl);
+const FLOW=[
+[null,()=>'👋 Welcome to the <strong>Plena Healthcare</strong> referral form.<br><br>I\'ll collect your details in a few short sections. Let\'s begin — what is the <strong>first name</strong> of the person being referred?',[]],
+['firstName',()=>'And their <strong>last name</strong>?',[]],
+['lastName',()=>`What is <strong>${D.firstName} ${D.lastName}'s date of birth</strong>? (DD/MM/YYYY)`,[]],
+['dateOfBirth',()=>'Best <strong>phone number</strong> to reach them?',[]],
+['phone',()=>'What is their <strong>gender</strong>?',['Male','Female','Non-binary','Prefer not to say']],
+['gender',()=>'<strong>Email address</strong>? (type "skip" to skip)',[],true],
+['email',()=>'<strong>Unit/apartment number</strong>? (type "skip" if none)',[],true],
+['addressUnit',()=>'<strong>Street number</strong>?',[]],
+['addressStreetNo',()=>'<strong>Street name</strong>?',[]],
+['addressStreet',()=>'<strong>City or suburb</strong>?',[]],
+['citySuburb',()=>'<strong>State</strong>?',['NSW','VIC','QLD','SA','WA','TAS','NT','ACT']],
+['state',()=>'<strong>Postcode</strong>?',[]],
+['postcode',()=>'✅ Address confirmed in <strong>Australia</strong>.<br><br>Alternative contact — their <strong>first name</strong>? (type "skip" to skip this section)',[],true],
+['altFirstName',()=>D.altFirstName&&D.altFirstName!=='skip'?'Their <strong>last name</strong>?':'What is the <strong>start date</strong> for services? (DD/MM/YYYY or "ASAP")',[]],
+['altLastName',()=>'Their <strong>phone number</strong>?',[],true],
+['altPhone',()=>'Their <strong>email address</strong>?',[],true],
+['altEmail',()=>'Their <strong>relationship</strong> to the client?',['Spouse/Partner','Parent','Child','Sibling','Carer','Friend','Other'],true],
+['altRelationship',()=>'Preferred <strong>booking contact</strong>?',['Client','Alternative contact','Either']],
+['preferredBookingContact',()=>'Now referral details — <strong>start date</strong> for services? (DD/MM/YYYY or "ASAP")',[]],
+['startDate',()=>'Preferred <strong>service location</strong>?',['Client\'s home','Aged care facility','Community centre','Telehealth','Other']],
+['location',()=>'<strong>Preferred language</strong>?',['English','Mandarin','Cantonese','Vietnamese','Arabic','Italian','Greek','Other']],
+['preferredLanguage',()=>'<strong>Interpreter required</strong>?',['Yes','No']],
+['interpreterRequired',()=>'<strong>Therapist gender</strong> preference?',['No preference','Male','Female']],
+['therapistGender',()=>'<strong>Service type</strong> being referred for?',['Physiotherapy','Occupational Therapy','Speech Pathology','Dietetics','Podiatry','Exercise Physiology','Social Work','Psychology','Other']],
+['serviceType',()=>'<strong>Referring person or company</strong>?',[]],
+['referringPersonCompany',()=>'<strong>Funding type</strong>?',['NDIS','Home Care Package','DVA','Private','Medicare','WorkCover','Other']],
+['fundingType',()=>'Funding contact <strong>first name</strong>? (type "skip" if same as client)',[],true],
+['fundingFirstName',()=>D.fundingFirstName&&D.fundingFirstName!=='skip'?'Funding contact <strong>last name</strong>?':'<strong>Invoice contact name</strong>?',[]],
+['fundingLastName',()=>'<strong>Invoice contact name</strong>?',[],true],
+['invoiceContactName',()=>'<strong>Email for invoices</strong>?',[],true],
+['invoiceEmail',()=>'<strong>Funding contact phone</strong>?',[],true],
+['fundingContactPhone',()=>'<strong>Funding contact email</strong>?',[],true],
+['fundingContactEmail',()=>'<strong>Company name</strong> (if applicable)?',[],true],
+['fundingCompany',()=>'Almost done! Please provide any relevant <strong>medical history</strong>:',[]],
+['medicalHistory',()=>'<strong>Reason for referral</strong>?',[]],
+['reasonForReferral',()=>'What is the client\'s <strong>primary goal</strong>?',[]],
+['primaryGoal',()=>'Any <strong>further documents</strong> (care plans, reports, etc.)?',['Yes — will email separately','No additional documents']],
+['furtherDocsNoted',null,[]],
+];
 
-  // ── Build DOM ──────────────────────────────────────────────────────────────
-  // FAB button
-  const fab = document.createElement('button');
-  fab.id = 'plena-fab';
-  fab.setAttribute('aria-label', 'Open Plena Healthcare referral form');
-  fab.innerHTML = `
-    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
-      stroke-linecap="round" stroke-linejoin="round">
-      <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-    </svg>
-    <span id="plena-badge">New</span>
-  `;
+/* ── Build DOM ── */
+// FAB
+const fab=document.createElement('button'); fab.id='ph-fab';
+fab.setAttribute('aria-label','Open Plena referral form');
+fab.innerHTML=`<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span id="ph-badge">Refer</span>`;
 
-  // Overlay
-  const overlay = document.createElement('div');
-  overlay.id = 'plena-overlay';
+// Overlay & modal
+const overlay=document.createElement('div'); overlay.id='ph-overlay';
+const modal=document.createElement('div'); modal.id='ph-modal';
 
-  // Close button
-  const closeBtn = document.createElement('button');
-  closeBtn.id = 'plena-close-btn';
-  closeBtn.setAttribute('aria-label', 'Close referral form');
-  closeBtn.textContent = '✕';
+// Header
+const head=document.createElement('div'); head.id='ph-head';
+head.innerHTML=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><h2>Plena Healthcare Referral</h2><span>🇦🇺 Australia only</span>`;
+const closeBtn=document.createElement('button'); closeBtn.id='ph-close';
+closeBtn.textContent='✕'; closeBtn.setAttribute('aria-label','Close');
+head.appendChild(closeBtn);
 
-  // Modal + iframe
-  const modal = document.createElement('div');
-  modal.id = 'plena-modal';
-  const iframe = document.createElement('iframe');
-  iframe.id = 'plena-iframe';
-  iframe.title = 'Plena Healthcare Referral Form';
-  iframe.setAttribute('allow', 'clipboard-write');
+// Progress
+const progWrap=document.createElement('div'); progWrap.id='ph-prog-wrap';
+const prog=document.createElement('div'); prog.id='ph-prog';
+progWrap.appendChild(prog);
 
-  modal.appendChild(closeBtn);
-  modal.appendChild(iframe);
-  overlay.appendChild(modal);
+// Messages
+const msgsEl=document.createElement('div'); msgsEl.id='ph-msgs';
 
-  document.body.appendChild(fab);
-  document.body.appendChild(overlay);
+// Input bar
+const inputBar=document.createElement('div'); inputBar.id='ph-input-bar';
+const inp=document.createElement('textarea'); inp.id='ph-inp'; inp.rows=1;
+inp.placeholder='Type your response…';
+const sendBtn=document.createElement('button'); sendBtn.id='ph-send';
+sendBtn.setAttribute('aria-label','Send');
+sendBtn.innerHTML=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`;
+inputBar.append(inp,sendBtn);
 
-  // ── Toggle logic ───────────────────────────────────────────────────────────
-  let isOpen = false, iframeLoaded = false;
+// Submit bar
+const subBar=document.createElement('div'); subBar.id='ph-submit-bar';
+const subBtn=document.createElement('button'); subBtn.id='ph-submit-btn';
+subBtn.textContent='Submit Referral to Plena Healthcare';
+const status=document.createElement('div'); status.id='ph-status';
+subBar.append(subBtn,status);
 
-  function openModal() {
-    if (!iframeLoaded) { iframe.src = CHATBOT_URL; iframeLoaded = true; }
-    overlay.classList.add('plena-open');
-    document.getElementById('plena-badge').style.display = 'none';
-    isOpen = true;
+modal.append(head,progWrap,msgsEl,inputBar,subBar);
+overlay.appendChild(modal);
+document.body.append(fab,overlay);
+
+/* ── Toggle ── */
+let isOpen=false;
+function openModal(){overlay.classList.add('ph-open');document.getElementById('ph-badge').style.display='none';isOpen=true;}
+function closeModal(){overlay.classList.remove('ph-open');isOpen=false;}
+fab.addEventListener('click',()=>isOpen?closeModal():openModal());
+closeBtn.addEventListener('click',closeModal);
+overlay.addEventListener('click',e=>{if(e.target===overlay)closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen)closeModal();});
+
+/* ── Chat engine ── */
+let step=0,accepting=false,chipsLive=false,typingEl=null;
+
+function updateProg(){prog.style.width=Math.round(filled/TOTAL*100)+'%';}
+
+function addBubble(html,role,chips=[],optional=false){
+  const row=document.createElement('div'); row.className='ph-row '+role;
+  const av=document.createElement('div'); av.className='ph-av '+role;
+  av.textContent=role==='bot'?'P':'Y';
+  const bub=document.createElement('div'); bub.className='ph-bub';
+  bub.innerHTML=html;
+  if(chips.length){
+    const cr=document.createElement('div'); cr.className='ph-chips';
+    chips.forEach(c=>{
+      const btn=document.createElement('button'); btn.className='ph-chip'; btn.textContent=c;
+      btn.onclick=()=>{if(!chipsLive)return;killChips();addBubble(c,'usr');processInput(c);};
+      cr.appendChild(btn);
+    });
+    bub.appendChild(cr); chipsLive=true;
   }
-  function closeModal() {
-    overlay.classList.remove('plena-open');
-    isOpen = false;
+  if(optional&&!chips.length){
+    const sk=document.createElement('button'); sk.className='ph-skip'; sk.textContent='Skip this field';
+    sk.onclick=()=>{if(!accepting)return;killChips();addBubble('(skipped)','usr');processInput('skip');};
+    bub.appendChild(sk);
   }
+  row.append(av,bub); msgsEl.appendChild(row); msgsEl.scrollTop=msgsEl.scrollHeight;
+}
 
-  fab.addEventListener('click', () => isOpen ? closeModal() : openModal());
-  closeBtn.addEventListener('click', closeModal);
-  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+function killChips(){document.querySelectorAll('.ph-chip').forEach(c=>c.disabled=true);chipsLive=false;}
 
-  // Keyboard close
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen) closeModal(); });
+function showTyping(){
+  typingEl=document.createElement('div'); typingEl.className='ph-row bot';
+  typingEl.innerHTML='<div class="ph-av bot">P</div><div class="ph-bub"><div class="ph-typing"><span></span><span></span><span></span></div></div>';
+  msgsEl.appendChild(typingEl); msgsEl.scrollTop=msgsEl.scrollHeight;
+}
+function removeTyping(){if(typingEl){typingEl.remove();typingEl=null;}}
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
 
-  // ── Receive referral submission from iframe ────────────────────────────────
-  window.addEventListener('message', function(ev) {
-    if (!ev.data || ev.data.type !== 'PLENA_REFERRAL_COMPLETE') return;
+async function advance(){
+  const[key,msgFn,chips,optional]=FLOW[step];
+  if(step===FLOW.length-1){
+    await delay(650); removeTyping();
+    addBubble(`✅ All done! I've collected the referral for <strong>${D.firstName} ${D.lastName}</strong>.<br><br>Click <strong>Submit</strong> below to send it to Plena Healthcare.`,'bot');
+    subBar.style.setProperty('display','block','important');
+    inputBar.style.setProperty('display','none','important');
+    accepting=false; return;
+  }
+  await delay(650); removeTyping();
+  addBubble(msgFn(),'bot',chips||[],!!optional);
+  accepting=true;
+}
 
-    const referral = ev.data.payload;
-    referral.sourceUrl = window.location.href;
+function processInput(raw){
+  accepting=false;
+  const[key]=FLOW[step];
+  const val=(raw==='skip')?null:raw.trim();
+  if(key){D[key]=val;if(val)filled++;updateProg();}
+  step++; showTyping(); advance();
+}
 
-    // AU residency client-side guard
-    const state = (referral.state || '').toUpperCase();
-    const auStates = ['NSW','VIC','QLD','SA','WA','TAS','NT','ACT'];
-    if (state && !auStates.includes(state)) {
-      console.error('[Plena] Blocked non-AU state:', state);
-      return;
-    }
+function userSend(){
+  const text=inp.value.trim();
+  if(!text||!accepting)return;
+  killChips(); addBubble(text,'usr');
+  inp.value=''; inp.style.height='auto';
+  processInput(text);
+}
 
-    fetch(SCRIPT_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(referral),
-    })
-    .then(() => console.log('[Plena] Referral submitted to Google Sheets ✓'))
-    .catch(err => console.error('[Plena] Submission error:', err));
-  });
+sendBtn.addEventListener('click',userSend);
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();userSend();}});
+inp.addEventListener('input',()=>{inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,100)+'px';});
 
-  // Show badge after 4s
-  setTimeout(() => {
-    const badge = document.getElementById('plena-badge');
-    if (badge) badge.style.setProperty('display', 'block', 'important');
-  }, 4000);
+/* ── Submit ── */
+subBtn.addEventListener('click',()=>{
+  subBtn.classList.add('ph-sending'); subBtn.textContent='Submitting…';
+  status.textContent='Sending to Plena Healthcare…';
+  const payload={...D,sourceUrl:window.location.href,submittedAt:new Date().toISOString()};
+  fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+  .then(()=>{
+    setTimeout(()=>{
+      subBtn.textContent='✓ Referral Submitted';
+      subBtn.style.background='#1A6B47';
+      status.textContent='Received. Plena Healthcare will be in touch shortly.';
+    },800);
+  })
+  .catch(()=>{status.textContent='Error — please try again.';subBtn.classList.remove('ph-sending');subBtn.textContent='Retry';});
+});
+
+/* ── Boot ── */
+(async()=>{
+  updateProg();
+  await delay(500); showTyping(); await delay(1000); removeTyping();
+  const[,msgFn,chips,optional]=FLOW[0];
+  addBubble(msgFn(),'bot',chips||[],!!optional);
+  step=1; accepting=true;
+})();
+
+// Show badge after 4s
+setTimeout(()=>{
+  const b=document.getElementById('ph-badge');
+  if(b)b.style.setProperty('display','block','important');
+},4000);
 
 })();
 </script>
