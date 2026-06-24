@@ -2,8 +2,8 @@
   PLENA HEALTHCARE REFERRAL — WordPress Embed Snippet
   ═════════════════════════════════════════════════════
   BEFORE PASTING — replace these two placeholders:
-    YOUR_CHATBOT_PAGE_URL   → URL of hosted 3-chatbot-page.html (e.g. GitHub Pages)
-    YOUR_APPS_SCRIPT_URL    → Deployed Google Apps Script Web App URL
+    https://shezza5071.github.io/plena-referral-chatbot/3-chatbot-page.html   → URL of hosted 3-chatbot-page.html (e.g. GitHub Pages)
+    https://script.google.com/macros/s/AKfycbzLTWpsCl7KcjIBg4Cy728EXnrEGqaJqt6cl9DQ_wDsirV_XeYCFPoWaMEnu2VVKxn0yA/exec    → Deployed Google Apps Script Web App URL
 
   HOW TO ADD TO WORDPRESS.COM (Business plan required for sitewide):
     Option A — Sitewide:
@@ -71,14 +71,14 @@
 <div id="plena-overlay" onclick="plenaOverlayClick(event)">
   <button id="plena-close" onclick="plenaToggle()">✕</button>
   <div id="plena-modal">
-    <iframe id="plena-iframe" src="" data-src="YOUR_CHATBOT_PAGE_URL"
+    <iframe id="plena-iframe" src="" data-src="https://shezza5071.github.io/plena-referral-chatbot/3-chatbot-page.html"
       title="Plena Healthcare Referral Form" allow="clipboard-write"></iframe>
   </div>
 </div>
 
 <script>
 (function(){
-  const APPS_SCRIPT_URL = 'YOUR_APPS_SCRIPT_URL';
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzLTWpsCl7KcjIBg4Cy728EXnrEGqaJqt6cl9DQ_wDsirV_XeYCFPoWaMEnu2VVKxn0yA/exec';
   let open=false, loaded=false;
 
   window.plenaToggle = function(){
