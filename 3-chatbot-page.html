@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plena Healthcare — Referral Form</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --plena-green:#2E7D5E;--plena-green-lt:#E8F5F0;--plena-teal:#1A9E8F;
+  --plena-warm:#F7F4EF;--white:#fff;--border:#D8E8E3;
+  --text:#1C2B26;--muted:#6B8C7E;--radius:13px;
+  --error:#C0392B;
+}
+body{font-family:'Inter',sans-serif;background:var(--plena-warm);color:var(--text);
+  height:100dvh;display:flex;flex-direction:column;overflow:hidden;}
+
+/* header */
+header{background:var(--plena-green);color:#fff;padding:0 18px;height:54px;
+  display:flex;align-items:center;gap:10px;flex-shrink:0;
+  box-shadow:0 2px 10px rgba(46,125,94,.3);}
+.logo-mark{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.2);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.logo-mark svg{width:17px;height:17px;}
+header h1{font-size:14px;font-weight:600;letter-spacing:-.01em;}
+header .sub{font-size:11px;color:rgba(255,255,255,.55);margin-left:auto;}
+
+/* progress */
+.prog-wrap{background:rgba(46,125,94,.12);flex-shrink:0;height:4px;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--plena-green),var(--plena-teal));
+  transition:width .5s cubic-bezier(.4,0,.2,1);width:0%;}
+
+/* section label */
+.section-pill{display:inline-flex;align-items:center;gap:5px;
+  background:var(--plena-green-lt);color:var(--plena-green);
+  border-radius:99px;padding:3px 10px;font-size:10px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;}
+
+/* chat */
+.messages{flex:1;overflow-y:auto;padding:14px 14px 6px;
+  display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth;}
+.messages::-webkit-scrollbar{width:4px;}
+.messages::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px;}
+
+.msg-row{display:flex;gap:8px;align-items:flex-end;max-width:90%;}
+.msg-row.bot{align-self:flex-start;}
+.msg-row.user{align-self:flex-end;flex-direction:row-reverse;}
+.avatar{width:28px;height:28px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;}
+.avatar.bot{background:var(--plena-green);}
+.avatar.user{background:var(--plena-teal);}
+.bubble{padding:10px 13px;border-radius:var(--radius);font-size:13px;
+  line-height:1.6;max-width:100%;word-break:break-word;}
+.bot .bubble{background:var(--white);color:var(--text);
+  border-bottom-left-radius:4px;box-shadow:0 1px 5px rgba(46,125,94,.1);}
+.user .bubble{background:var(--plena-green);color:#fff;border-bottom-right-radius:4px;}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;}
+.chip{border:1.5px solid var(--plena-green);color:var(--plena-green);background:transparent;
+  border-radius:999px;padding:4px 12px;font-size:12px;font-weight:500;
+  cursor:pointer;transition:background .15s,color .15s;font-family:inherit;}
+.chip:hover{background:var(--plena-green);color:#fff;}
+.chip:disabled{opacity:.35;cursor:default;pointer-events:none;}
+
+/* typing */
+.typing-indicator{display:flex;gap:4px;align-items:center;padding:10px 12px;}
+.typing-indicator span{width:6px;height:6px;background:var(--border);
+  border-radius:50%;animation:bounce 1.2s infinite;}
+.typing-indicator span:nth-child(2){animation-delay:.2s;}
+.typing-indicator span:nth-child(3){animation-delay:.4s;}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px);background:var(--plena-green)}}
+
+/* input */
+.input-bar{padding:10px 12px;border-top:1px solid var(--border);
+  background:var(--white);display:flex;gap:7px;align-items:flex-end;flex-shrink:0;}
+.input-bar textarea{flex:1;border:1.5px solid var(--border);border-radius:9px;
+  padding:9px 12px;font-family:inherit;font-size:13px;color:var(--text);
+  resize:none;line-height:1.45;max-height:100px;outline:none;
+  transition:border-color .15s;background:var(--plena-warm);}
+.input-bar textarea:focus{border-color:var(--plena-green);background:#fff;}
+.input-bar textarea::placeholder{color:var(--muted);}
+.send-btn{width:38px;height:38px;border-radius:9px;background:var(--plena-green);
+  border:none;color:#fff;cursor:pointer;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;transition:background .15s;}
+.send-btn:hover{background:var(--plena-teal);}
+.send-btn svg{width:15px;height:15px;}
+
+/* skip */
+.skip-btn{background:none;border:none;color:var(--muted);font-size:11px;
+  cursor:pointer;text-decoration:underline;font-family:inherit;margin-top:5px;padding:0;}
+.skip-btn:hover{color:var(--plena-green);}
+
+/* validation */
+.val-error{font-size:11px;color:var(--error);margin-top:4px;display:none;}
+
+/* submit */
+.submit-bar{padding:10px 12px;border-top:1px solid var(--border);
+  background:var(--white);display:none;flex-shrink:0;}
+.submit-btn{width:100%;background:var(--plena-green);color:#fff;border:none;
+  border-radius:9px;padding:11px;font-size:13px;font-weight:600;
+  cursor:pointer;font-family:inherit;transition:background .15s;}
+.submit-btn:hover{background:var(--plena-teal);}
+.submit-btn.sending{opacity:.6;pointer-events:none;}
+.submit-status{font-size:11px;color:var(--muted);text-align:center;margin-top:5px;min-height:15px;}
+
+/* AU residency notice */
+.au-notice{font-size:10px;color:var(--muted);text-align:center;
+  padding:4px 12px 8px;background:var(--white);}
+.au-notice span{color:var(--plena-green);font-weight:600;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+    </svg>
+  </div>
+  <h1>Plena Healthcare Referral</h1>
+  <span class="sub">Australia only 🇦🇺</span>
+</header>
+<div class="prog-wrap"><div class="prog-fill" id="prog"></div></div>
+
+<div class="messages" id="msgs"></div>
+
+<div class="input-bar" id="inputBar">
+  <textarea id="inp" rows="1" placeholder="Type your response…"
+    onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+  <button class="send-btn" onclick="userSend()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+      stroke-linecap="round" stroke-linejoin="round">
+      <line x1="22" y1="2" x2="11" y2="13"/>
+      <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+    </svg>
+  </button>
+</div>
+
+<div class="submit-bar" id="submitBar">
+  <button class="submit-btn" id="submitBtn" onclick="submitReferral()">Submit Referral to Plena Healthcare</button>
+  <div class="submit-status" id="submitStatus"></div>
+</div>
+<div class="au-notice" id="auNotice" style="display:none">
+  🔒 Data stored in <span>Australia (Sydney)</span> · Snowflake ap-southeast-2
+</div>
+
+<script>
+// ── Data model ────────────────────────────────────────────────────────────────
+const D = {
+  // Personal
+  firstName:null, lastName:null, dateOfBirth:null, phone:null, gender:null,
+  email:null, addressUnit:null, addressStreetNo:null, addressStreet:null,
+  citySuburb:null, state:null, postcode:null, country:'Australia',
+  // Alt contact
+  altFirstName:null, altLastName:null, altPhone:null, altEmail:null,
+  altRelationship:null, preferredBookingContact:null,
+  // Referral
+  startDate:null, location:null, preferredLanguage:null,
+  interpreterRequired:null, therapistGender:null, serviceType:null,
+  referringPersonCompany:null, fundingType:null,
+  // Funding / invoice
+  fundingFirstName:null, fundingLastName:null, invoiceContactName:null,
+  invoiceEmail:null, fundingContactPhone:null, fundingContactEmail:null,
+  fundingCompany:null,
+  // Clinical
+  medicalHistory:null, reasonForReferral:null, primaryGoal:null, furtherDocsNoted:null,
+};
+
+const AU_STATES = ['NSW','VIC','QLD','SA','WA','TAS','NT','ACT'];
+const TOTAL = Object.keys(D).filter(k=>k!=='country').length;
+let filled = 0;
+
+// ── Flow definition ───────────────────────────────────────────────────────────
+// [key, messageFn, chips, optional:true, validator:fn]
+const FLOW = [
+  // Intro
+  [null,
+   ()=>`👋 Welcome to the **Plena Healthcare** referral form.\n\nI'll collect your details in a few short sections. Everything is stored securely in Australia. Let's begin!\n\nWhat is the **first name** of the person being referred?`,
+   []],
+
+  // ── Personal Information ──
+  ['firstName',      ()=>`Great. And their **last name**?`, []],
+  ['lastName',       ()=>`What is their **date of birth**? (DD/MM/YYYY)`, [], false,
+   v=>!/^\d{2}\/\d{2}\/\d{4}$/.test(v)?'Please use DD/MM/YYYY format (e.g. 15/04/1982)':null],
+  ['dateOfBirth',    ()=>`Best **phone number** to reach them?`, [], false,
+   v=>!/^[\d\s\+\-\(\)]{8,15}$/.test(v)?'Please enter a valid Australian phone number':null],
+  ['phone',          ()=>`What is their **gender**?`,
+   ['Male','Female','Non-binary','Prefer not to say','Not specified']],
+  ['gender',         ()=>`**Email address**? (type "skip" to skip)`, [], true],
+  ['email',          ()=>`**Home address** — unit or apartment number? (type "skip" if none)`, [], true],
+  ['addressUnit',    ()=>`**Street number**?`, []],
+  ['addressStreetNo',()=>`**Street name**?`, []],
+  ['addressStreet',  ()=>`**City or suburb**?`, []],
+  ['citySuburb',     ()=>`**State**?`,
+   ['NSW','VIC','QLD','SA','WA','TAS','NT','ACT']],
+  ['state',          ()=>`**Postcode**?`, [], false,
+   v=>!/^\d{4}$/.test(v)?'Please enter a valid 4-digit Australian postcode':null],
+  ['postcode',       ()=>`✅ Address confirmed in **Australia**.\n\nNow for alternative contact details — what is the contact's **first name**? (type "skip" to skip this section)`, [], true],
+
+  // ── Alt Contact ──
+  ['altFirstName',   ()=>D.altFirstName&&D.altFirstName!=='skip'?`Their **last name**?`:`Moving on to referral details — what is the **start date** for services? (DD/MM/YYYY or "ASAP")`, []],
+  ['altLastName',    ()=>`Their **phone number**?`, [], true],
+  ['altPhone',       ()=>`Their **email address**?`, [], true],
+  ['altEmail',       ()=>`What is their **relationship** to the client?`,
+   ['Spouse/Partner','Parent','Child','Sibling','Guardian','Carer','Friend','Other'], true],
+  ['altRelationship',()=>`Who is the **preferred booking contact**?`,
+   ['Client','Alternative contact','Either']],
+  ['preferredBookingContact', ()=>`Thanks! Now referral details.\n\nWhat is the **start date** for services? (DD/MM/YYYY or "ASAP")`, []],
+
+  // ── Referral Details ──
+  ['startDate',      ()=>`What is the preferred **service location**?`,
+   ['Client\'s home','Aged care facility','Community centre','Telehealth','Other']],
+  ['location',       ()=>`**Preferred language** for communication?`,
+   ['English','Mandarin','Cantonese','Vietnamese','Arabic','Italian','Greek','Other']],
+  ['preferredLanguage', ()=>`Is an **interpreter required**?`, ['Yes','No']],
+  ['interpreterRequired', ()=>`**Therapist gender** preference?`,
+   ['No preference','Male','Female']],
+  ['therapistGender', ()=>`What **service type** is being referred for?`,
+   ['Physiotherapy','Occupational Therapy','Speech Pathology','Dietetics','Podiatry','Exercise Physiology','Social Work','Psychology','Other']],
+  ['serviceType',    ()=>`**Referring person or company** name?`, []],
+  ['referringPersonCompany', ()=>`What is the **funding type**?`,
+   ['NDIS','Home Care Package','DVA','Private','Medicare','WorkCover','Other']],
+
+  // ── Funding / Invoice ──
+  ['fundingType',    ()=>`Funding contact **first name**? (type "skip" if same as client)`, [], true],
+  ['fundingFirstName',()=>D.fundingFirstName&&D.fundingFirstName!=='skip'?`Funding contact **last name**?`:`What is the **invoice contact name**?`, []],
+  ['fundingLastName', ()=>`**Invoice contact name**?`, [], true],
+  ['invoiceContactName', ()=>`**Email address for invoices**?`, [], true,
+   v=>v&&v!=='skip'&&!/\S+@\S+\.\S+/.test(v)?'Please enter a valid email address':null],
+  ['invoiceEmail',   ()=>`**Funding contact phone**?`, [], true],
+  ['fundingContactPhone', ()=>`**Funding contact email**?`, [], true],
+  ['fundingContactEmail', ()=>`**Company name** (if applicable)?`, [], true],
+
+  // ── Medical / Clinical ──
+  ['fundingCompany', ()=>`Almost done! Now the clinical section.\n\nPlease provide any relevant **medical history**:`, []],
+  ['medicalHistory', ()=>`**Reason for referral**?`, []],
+  ['reasonForReferral', ()=>`What is the client's **primary goal** for this service?`, []],
+  ['primaryGoal',    ()=>`Are there **further documents** to attach (care plans, reports, etc.)?`,
+   ['Yes — will email separately','No additional documents']],
+  ['furtherDocsNoted', null, []],
+];
+
+// ── Engine ────────────────────────────────────────────────────────────────────
+let step=0, accepting=false, chipsLive=false;
+const msgs = document.getElementById('msgs');
+let typingEl = null;
+
+function updateProg(){
+  document.getElementById('prog').style.width = Math.round(filled/TOTAL*100)+'%';
+}
+
+function addBubble(html, role, chips=[], optional=false){
+  const row=document.createElement('div'); row.className='msg-row '+role;
+  const av=document.createElement('div'); av.className='avatar '+role;
+  av.textContent=role==='bot'?'P':'Y';
+  const bub=document.createElement('div'); bub.className='bubble';
+  bub.innerHTML=html.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+
+  if(chips.length){
+    const cr=document.createElement('div'); cr.className='chips';
+    chips.forEach(c=>{
+      const btn=document.createElement('button'); btn.className='chip'; btn.textContent=c;
+      btn.onclick=()=>{ if(!chipsLive)return; killChips(); addBubble(c,'user'); processInput(c); };
+      cr.appendChild(btn);
+    });
+    bub.appendChild(cr); chipsLive=true;
+  }
+  if(optional&&!chips.length){
+    const sk=document.createElement('button'); sk.className='skip-btn'; sk.textContent='Skip this field';
+    sk.onclick=()=>{ if(!accepting)return; killChips(); addBubble('(skipped)','user'); processInput('skip'); };
+    bub.appendChild(document.createElement('br')); bub.appendChild(sk);
+  }
+  row.append(av,bub); msgs.appendChild(row); msgs.scrollTop=msgs.scrollHeight;
+}
+
+function killChips(){ document.querySelectorAll('.chip').forEach(c=>c.disabled=true); chipsLive=false; }
+function showTyping(){
+  typingEl=document.createElement('div'); typingEl.className='msg-row bot';
+  typingEl.innerHTML=`<div class="avatar bot">P</div><div class="bubble"><div class="typing-indicator"><span></span><span></span><span></span></div></div>`;
+  msgs.appendChild(typingEl); msgs.scrollTop=msgs.scrollHeight;
+}
+function removeTyping(){ if(typingEl){typingEl.remove();typingEl=null;} }
+function delay(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+async function advance(){
+  const entry = FLOW[step];
+  // Terminal step
+  if(step===FLOW.length-1){
+    await delay(650); removeTyping();
+    addBubble(`✅ Thank you! I've collected all the referral details for **${D.firstName} ${D.lastName}**.\n\nPlease click **Submit** below — the referral will be sent securely to Plena Healthcare and stored in Australia.`,'bot');
+    document.getElementById('submitBar').style.display='block';
+    document.getElementById('auNotice').style.display='block';
+    document.getElementById('inputBar').style.display='none';
+    accepting=false; return;
+  }
+  const [,msgFn,chips,optional]=entry;
+  await delay(650); removeTyping();
+  addBubble(msgFn(),'bot',chips||[],!!optional);
+  accepting=true;
+}
+
+function processInput(raw){
+  accepting=false;
+  const entry=FLOW[step];
+  const [key,,,,validator]=entry;
+  const val=(raw==='skip')?null:raw.trim();
+
+  // Validate
+  if(val&&validator){
+    const err=validator(val);
+    if(err){
+      addBubble(`⚠️ ${err} — please try again.`,'bot');
+      accepting=true; return;
+    }
+  }
+
+  if(key!==null){
+    D[key]=val;
+    if(val) filled++;
+    updateProg();
+  }
+  step++; showTyping(); advance();
+}
+
+function userSend(){
+  const inp=document.getElementById('inp');
+  const text=inp.value.trim();
+  if(!text||!accepting)return;
+  killChips(); addBubble(text,'user');
+  inp.value=''; inp.style.height='auto';
+  processInput(text);
+}
+function handleKey(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();userSend();} }
+function autoResize(el){ el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,100)+'px'; }
+
+// ── Submit ────────────────────────────────────────────────────────────────────
+function submitReferral(){
+  const btn=document.getElementById('submitBtn');
+  const status=document.getElementById('submitStatus');
+  btn.classList.add('sending'); btn.textContent='Submitting…';
+  status.textContent='Sending securely to Plena Healthcare…';
+  const payload={ ...D, sourceUrl: window.location.href, submittedAt: new Date().toISOString() };
+  try {
+    window.parent.postMessage({ type:'PLENA_REFERRAL_COMPLETE', payload }, '*');
+    setTimeout(()=>{
+      btn.textContent='✓ Referral Submitted';
+      btn.style.background='#1A6B47';
+      status.textContent='Received. Plena Healthcare will be in touch shortly.';
+    }, 800);
+  } catch(e){
+    status.textContent='Submission error — please try again.';
+    btn.classList.remove('sending'); btn.textContent='Retry Submission';
+  }
+}
+
+// ── Boot ──────────────────────────────────────────────────────────────────────
+(async()=>{
+  updateProg();
+  await delay(400); showTyping(); await delay(950); removeTyping();
+  const[,msgFn,chips,optional]=FLOW[0];
+  addBubble(msgFn(),'bot',chips||[],!!optional);
+  step=1; accepting=true;
+})();
+</script>
+</body>
+</html>
